@@ -1,0 +1,51 @@
+{
+ "items": {
+  "bass-easy-weejuns-larson-penny-loafers-brown-leather": {
+   "points": [
+    {
+     "d": "2026-12-03",
+     "p": 195.0,
+     "ok": true
+    }
+   ],
+   "name": "Bass Easy Weejuns Larson penny loafers, brown leather",
+   "url": "https://www.ghbass-eu.com/en-de/products/easy-weejuns-larson-penny-loafers-brown-leather",
+   "target": null,
+   "drop": 10,
+   "usual": null,
+   "currency": "EUR",
+   "sizes": [
+    "5 | 39",
+    "5.5 | 39.5",
+    "6 | 40",
+    "6.5 | 40.5",
+    "7 | 41",
+    "7.5 | 41.5",
+    "8 | 42",
+    "8.5 | 42.5",
+    "9 | 43",
+    "9.5 | 44",
+    "10 | 44.5",
+    "10.5 | 45",
+    "11 | 46",
+    "12 | 47"
+   ],
+   "variant": "Size 9 | 43",
+   "errors": 0,
+   "last_error": null,
+   "error_noticed": false,
+   "checked": "2026-12-03",
+   "alert": {
+    "active": false
+   }
+  }
+ },
+ "checked_at": "2026-12-03T09:00+01:00",
+ "settings": {
+  "drop_percent": 10,
+  "usual_window_days": 60,
+  "min_history_days": 7,
+  "further_drop_percent": 3,
+  "error_days_before_notice": 3
+ }
+}
