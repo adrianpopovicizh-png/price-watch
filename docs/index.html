@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price watch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm shop-window ledger, money tool clarity, one loud colour for a real deal.
+   IDEA: each item is a hanging price tag; a deal turns its tag sale-red.
+   PICTURE: per-item price line with the usual price and the alert zone marked.
+   COLOUR and TYPE: white / ink, sale red #d7263d only for deals; Space Grotesk + Inter.
+   LAYOUT: finding as title, counts, then a grid of tags; how it works at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101215);--ink:light-dark(#14161a,#eceef1);--mute:light-dark(#5d636c,#9aa1ab);--line:light-dark(#e3e5e8,#2a2e34);--card:light-dark(#fafafa,#171a1e);--red:light-dark(#d7263d,#ff5a6e);--redbg:light-dark(#fdecee,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top .kick{color:var(--mute);font-weight:500;margin:0 0 6px}
+.top h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.top .sub{color:var(--mute);margin:0}
+.counts{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:26px}
+.counts div{display:flex;align-items:baseline;gap:8px}
+.counts .num{font-size:30px;font-weight:700}
+.counts .deal .num{color:var(--red)}
+.counts span:last-child{color:var(--mute)}
+</style>
+<header class="band top">
+  <p class="kick">Price watch</p>
+  <h1 id="finding">Loading…</h1>
+  <p class="sub" id="sub"></p>
+  <div class="counts" id="counts"></div>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px}
+.tag{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 20px 18px 20px}
+.tag::before{content:"";position:absolute;top:16px;right:18px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.tag.deal{background:var(--redbg);border-color:var(--red)}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);margin-bottom:10px}
+.deal .chip{background:var(--red);border-color:var(--red);color:#fff}
+.tag h2{font-size:19px;line-height:1.25;margin:0;padding-right:24px}
+.tag .var{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.price .num{font-size:34px;font-weight:700;white-space:nowrap}
+.deal .price .num{color:var(--red)}
+.price .vs{color:var(--mute);font-size:14px;white-space:nowrap}
+.tag>.vs{color:var(--mute);font-size:14px;margin-top:2px}
+.fig{position:relative;height:170px;margin:12px 0 8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:12px Inter,sans-serif;fill:var(--mute)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-115%);opacity:0;transition:opacity .12s}
+.sizes{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--mute);align-items:center}
+.sizes b{font-weight:600;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--ink);background:var(--bg)}
+.err{font-size:14px;color:var(--red);margin:8px 0 0}
+.open{display:inline-block;margin-top:12px;font-weight:600;font-size:14px;text-decoration:none;border-bottom:1px solid currentColor}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:28px;color:var(--mute)}
+</style>
+<main class="band" style="padding-top:0">
+  <div class="grid" id="grid"></div>
+</main>
+
+<style>
+.how{border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+.how h2{color:var(--ink);font-size:20px;margin:0 0 8px}
+.how ul{margin:0;padding-left:20px;max-width:70ch}
+.how code{font-size:14px}
+</style>
+<footer class="band how">
+  <h2>How alerts work</h2>
+  <ul id="rules"></ul>
+</footer>
+
+<script id="data" type="application/json">{"checked_at": null, "settings": {"drop_percent": 10, "usual_window_days": 60, "min_history_days": 7, "further_drop_percent": 3, "error_days_before_notice": 3}, "items": []}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent) || {items: [], settings: {}};
+const S = D.settings || {};
+const SYM = {USD: '$', EUR: '€', GBP: '£'};
+const money = (v, c) => v == null ? '–' : (SYM[c] ? SYM[c] + v.toFixed(2) : ((c || '') + ' ' + v.toFixed(2)).trim());
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const day = s => { const [y, m, d] = s.split('-').map(Number); return d + ' ' + MON[m - 1]; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
+const items = D.items || [];
+const n = k => items.filter(i => i.status === k).length;
+
+// headline
+const deals = n('deal');
+document.getElementById('finding').textContent = !items.length ? 'Nothing tracked yet'
+  : deals ? `${deals} deal${deals > 1 ? 's' : ''} in your size right now`
+  : 'Nothing below the usual price today';
+if (D.checked_at) {
+  const t = D.checked_at.slice(0, 16).split('T');
+  document.getElementById('sub').textContent = `Last checked ${day(t[0])}, ${t[1]} · alerts at ${S.drop_percent ?? 10}% under the usual price, only when your version is in stock`;
+}
+const counts = document.getElementById('counts');
+[['deal', 'deal' + (deals === 1 ? '' : 's')], ['watching', 'watching'], ['out', 'not in your size'], ['learning', 'still learning'], ['error', 'need a look']]
+  .forEach(([k, label]) => { const c = n(k); if (!c && k !== 'deal') return;
+    const d = el('div', k); d.append(el('span', 'num', c), el('span', null, label)); counts.append(d); });
+
+const STATUS = {deal: 'Deal', watching: 'Watching', out: 'Not in your size', learning: 'Learning the usual price', error: "Couldn't read today"};
+const grid = document.getElementById('grid');
+if (!items.length) {
+  const e = el('div', 'empty'); e.textContent = 'Add an item to items.yaml (or ask Claude to) and it shows up here after the next daily check.'; grid.append(e);
+}
+
+items.forEach(it => {
+  const card = el('article', 'tag' + (it.status === 'deal' ? ' deal' : '')); card.id = 'item-' + it.id;
+  card.append(el('span', 'chip', STATUS[it.status] || it.status), el('h2', null, it.name), el('p', 'var', it.variant ? it.variant : ''));
+  const last = it.points[it.points.length - 1];
+  const pr = el('div', 'price');
+  pr.append(last ? el('span', 'num', money(last.p, it.currency)) : el('span', 'vs', 'No price read yet'));
+  if (last && it.usual) {
+    const pct = Math.round((last.p / it.usual - 1) * 100);
+    pr.append(el('span', 'vs', `${pct > 0 ? '+' : pct < 0 ? '−' : '±'}${Math.abs(pct)}% vs usual ${money(it.usual, it.currency)}`));
+  } else if (last) pr.append(el('span', 'vs', `usual price after ${S.min_history_days ?? 7} days of data`));
+  card.append(pr);
+  if (it.target) card.append(el('div', 'vs', `Your target: ${money(it.target, it.currency)}`));
+  const fig = el('div', 'fig'); const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const tip = el('div', 'tip'); fig.append(svg, tip); if (it.points.length) card.append(fig);
+  if (it.sizes && it.sizes.length) { const s = el('div', 'sizes'); s.append(el('span', null, 'In stock:')); it.sizes.forEach(z => s.append(el('b', null, z))); card.append(s); }
+  if (it.status === 'error' && it.error) card.append(el('p', 'err', it.error));
+  const a = el('a', 'open', 'Open in the shop →'); a.href = safeUrl(it.url); a.target = '_blank'; a.rel = 'noopener'; card.append(a);
+  grid.append(card);
+  chart(svg, fig, tip, it);
+});
+
+function chart(svg, fig, tip, it) {
+  const P = it.points; if (!P.length) return;
+  const thr = it.usual ? it.usual * (1 - (it.drop ?? S.drop_percent ?? 10) / 100) : null;
+  const vals = P.map(p => p.p).concat([it.usual, it.target, thr].filter(v => v != null));
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.12 || hi * 0.05 || 1; lo -= pad; hi += pad;
+  const t0 = Date.parse(P[0].d), t1 = Date.parse(P[P.length - 1].d);
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight, L = 0, R = W - 4, T = 8, B = H - 20;
+    const x = d => t1 === t0 ? (L + R) / 2 : L + (Date.parse(d) - t0) / (t1 - t0) * (R - L);
+    const y = v => B - (v - lo) / (hi - lo) * (B - T);
+    const q = v => v.toFixed(1);
+    let s = '';
+    if (thr != null) s += `<rect x="${L}" y="${q(y(thr))}" width="${R - L}" height="${q(Math.max(0, B - y(thr)))}" fill="var(--red)" opacity=".08"/>`;
+    s += `<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--line)"/>`;
+    if (it.usual) s += `<line x1="${L}" x2="${R}" y1="${q(y(it.usual))}" y2="${q(y(it.usual))}" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="${R}" y="${q(y(it.usual) - 5)}" text-anchor="end">usual</text>`;
+    if (it.target) s += `<line x1="${L}" x2="${R}" y1="${q(y(it.target))}" y2="${q(y(it.target))}" stroke="var(--red)" stroke-dasharray="1 4" stroke-width="2"/><text x="${L}" y="${q(y(it.target) - 5)}">target</text>`;
+    s += `<path d="${P.map((p, i) => (i ? 'L' : 'M') + q(x(p.d)) + ',' + q(y(p.p))).join('')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+    P.forEach(p => { if (p.ok === false) s += `<circle cx="${q(x(p.d))}" cy="${q(y(p.p))}" r="3" fill="var(--bg)" stroke="var(--mute)"/>`; });
+    const lp = P[P.length - 1];
+    s += `<circle cx="${q(x(lp.d))}" cy="${q(y(lp.p))}" r="4.5" fill="${it.status === 'deal' ? 'var(--red)' : 'var(--ink)'}"/>`;
+    if (W > 260) s += `<text x="${L}" y="${H - 4}">${day(P[0].d)}</text><text x="${R}" y="${H - 4}" text-anchor="end">${day(lp.d)}</text>`;
+    s += `<line class="hair" x1="0" x2="0" y1="${T}" y2="${B}" stroke="var(--mute)" opacity="0"/>`;
+    svg.innerHTML = s;
+    svg.onpointermove = e => {
+      const r = svg.getBoundingClientRect(), mx = e.clientX - r.left;
+      let best = P[0]; P.forEach(p => { if (Math.abs(x(p.d) - mx) < Math.abs(x(best.d) - mx)) best = p; });
+      tip.textContent = `${day(best.d)}: ${money(best.p, it.currency)}${best.ok === false ? ' · not in your size' : ''}`;
+      tip.style.left = Math.min(Math.max(x(best.d), 70), W - 70) + 'px'; tip.style.top = y(best.p) + 'px'; tip.style.opacity = 1;
+      const h = svg.querySelector('.hair'); h.setAttribute('x1', x(best.d)); h.setAttribute('x2', x(best.d)); h.setAttribute('opacity', .4);
+    };
+    svg.onpointerleave = () => { tip.style.opacity = 0; const h = svg.querySelector('.hair'); if (h) h.setAttribute('opacity', 0); };
+  };
+  const ro = new ResizeObserver(draw); ro.observe(svg);
+}
+
+const rules = [
+  `The usual price is the median of the last ${S.usual_window_days ?? 60} days. It needs ${S.min_history_days ?? 7} days of data first; until then only a target price can trigger an alert.`,
+  `You get an email when your version is in stock and the price is at least ${S.drop_percent ?? 10}% under the usual price (shaded area), or at/under your target.`,
+  `One email per drop. Another only if it falls a further ${S.further_drop_percent ?? 3}%, or after the deal has ended and comes back.`,
+  'Hollow dots are days your size was sold out. To add, change or pause an item, edit items.yaml, or paste the link to Claude.'
+];
+const ul = document.getElementById('rules'); rules.forEach(r => ul.append(el('li', null, r)));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# What to watch. Add one block per item; the checker runs once a day.
+#
+#   name:          your label for it
+#   url:           the product page (a link copied after picking colour/size is best)
+#   variant:       which version you want, using the shop's own option names
+#                  e.g. {Size: "10"}  or  {Color: Black, Size: "10", Width: Medium}
+#                  Run:  python tracker.py --inspect <url>   to see the exact names.
+#   target_price:  optional. Email as soon as it's at or under this (in the shop's currency)
+#   drop_percent:  optional. Overrides the default % below the usual price
+#   notify_back_in_stock: optional, true/false. Also email when your size comes back
+#   paused:        optional, true to stop checking without deleting the item
+#
+# You're only emailed when YOUR version is in stock.
+
+settings:
+  drop_percent: 10          # alert when the price is at least 10% under its usual price
+  usual_window_days: 60     # "usual price" = median price over the last 60 days
+  min_history_days: 7       # before 7 days of data, only target_price can trigger an alert
+  further_drop_percent: 3   # after an alert, only email again if it drops another 3%
+
+items:
+  - name: Bass Easy Weejuns Larson penny loafers, brown leather
+    url: https://www.ghbass-eu.com/en-de/products/easy-weejuns-larson-penny-loafers-brown-leather
+    variant: {Size: "43"}     # the shop lists it as "9 | 43" (US 9 = EU 43)
+    currency: EUR
+    # target_price: 160      # optional: uncomment to get an email at or under €160
