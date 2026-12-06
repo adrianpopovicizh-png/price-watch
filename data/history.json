@@ -16,6 +16,11 @@
      "d": "2026-12-05",
      "p": 195.0,
      "ok": true
+    },
+    {
+     "d": "2026-12-06",
+     "p": 195.0,
+     "ok": true
     }
    ],
    "name": "Bass Easy Weejuns Larson penny loafers, brown leather",
@@ -44,13 +49,13 @@
    "errors": 0,
    "last_error": null,
    "error_noticed": false,
-   "checked": "2026-12-05",
+   "checked": "2026-12-06",
    "alert": {
     "active": false
    }
   }
  },
- "checked_at": "2026-12-05T07:19+01:00",
+ "checked_at": "2026-12-06T07:18+01:00",
  "settings": {
   "drop_percent": 10,
   "usual_window_days": 60,
